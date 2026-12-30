@@ -1,141 +1,97 @@
-<p align="center">
-  <img src="assets/roundtable-hero.jpg" alt="Specialists seated around a circular table passionately arguing over a marked-up blueprint, raising red veto cards and drafting amendments" width="100%" />
-</p>
+![Five specialists seated around a circular oak table debating over a redlined architecture schematic, slapping a red VETO card onto the draft and sketching amendments](assets/roundtable-hero.jpg)
 
-<h1 align="center">roundtable</h1>
+# roundtable
 
-<p align="center">
-  <strong>Don't ask one agent to agree with itself. Seat a room that argues until the plan survives.</strong>
-</p>
+**Don't ask one agent to agree with itself. Seat a room that argues until the plan survives.**
 
-<p align="center">
-  <a href="skills/roundtable/SKILL.md"><img src="https://img.shields.io/badge/Agent_Skill-SKILL.md-1f2937?style=flat-square" alt="Agent Skill" /></a>
-  <a href="#installation"><img src="https://img.shields.io/badge/install-npx%20skills%20add-dc2626?style=flat-square" alt="Install with npx skills add" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4b5563?style=flat-square" alt="MIT License" /></a>
-</p>
-
----
-
-**`roundtable`** is a lightweight [Agent Skill](https://agentskills.io) that convenes an **adversarial roundtable of subagents**—each armed with a competing specialist mandate and hard **veto power**—to cross-examine a plan, architecture, RFC, or argument in parallel rounds until every standing objection is resolved and ratification is **unanimous**.
-
-## Why Roundtable?
-
-A single AI agent optimizes for helpfulness—which quietly drifts into polite agreement and blind spots. Even when asked to "critique your own plan," one context window tends to rubber-stamp its own assumptions.
-
-`roundtable` breaks consensus on purpose:
-
-| Single Agent | `/roundtable` |
-| :--- | :--- |
-| One perspective balancing every trade-off softly | Distinct specialist seats with **genuine structural tension** |
-| Suggestions you can politely ignore | **Hard veto power**—no seat can be outvoted |
-| One pass of generic feedback | **Multi-round parallel debate** where seats rebut peers' exact claims |
-| Ends when it sounds reasonable | Ends only when **standing objections = 0** and every seat **ratifies** |
-
----
-
-## How It Works
-
-```mermaid
-flowchart LR
-    A["Topic, Plan, or RFC"] --> B["1. Seat Competing Mandates"]
-    B --> C["2. Parallel Debate Round"]
-    C --> D{"Standing Objections = 0?"}
-    D -- "No (VETO)" --> E["3. Fold Agreed Amendments & Carry Objections"]
-    E --> C
-    D -- "Yes (Unanimous)" --> F["4. Ratified Result"]
-```
-
-1. **Seat competing mandates** — The coordinator inspects your topic and spawns distinct specialist subagents whose priorities naturally collide (e.g., Security vs. Latency vs. Shipping Velocity). Each seat gets a sharp mandate and a **veto** over anything that compromises it.
-2. **Debate in parallel rounds** — Every round runs concurrently. Each seat receives the current draft, its own mandate, and every peer's arguments and standing objections from the prior round. It must defend its domain relentlessly, challenge peers, propose concrete amendments, and issue either a **`VETO`** (with exact standing objections) or explicit **`RATIFY`**.
-3. **Amend and repeat** — Agreed amendments are folded into the proposal while unresolved objections carry straight into the next round.
-4. **Unanimous ratification** — Nothing ships out of the room until standing objections hit zero and every seat explicitly ratifies the final text.
-
----
-
-## Inside a Roundtable (Example)
-
-Suppose you run `/roundtable` on a proposal to add a **global webhook retry queue**:
-
-> **Round 1 — Opening Fire**
-> - **Reliability Engineer** — `VETO` · *"At-least-once delivery without idempotency keys will double-charge downstream consumers during network flaps."*
-> - **Security Auditor** — `VETO` · *"Retrying user-supplied URLs for 24 hours without re-validating DNS invites SSRF via DNS rebinding."*
-> - **Product Pragmatist** — `VETO` · *"A 3-service Kafka architecture blows our 1-week budget. Keep it on Postgres + exponential backoff."*
->
-> **Round 2 — Amendments & Pushback**
-> - *Draft amended: Postgres-backed queue, mandatory `Idempotency-Key` header, DNS resolution pinned + private-IP check on every attempt.*
-> - **Reliability Engineer** — `RATIFY` · *"Idempotency + dead-letter table satisfy my mandate."*
-> - **Product Pragmatist** — `RATIFY` · *"Fits cleanly inside the existing Postgres stack."*
-> - **Security Auditor** — `VETO` · *"One standing objection: payload bodies stored for 24h in Postgres must be encrypted at rest or redacted after delivery."*
->
-> **Round 3 — Final Vote**
-> - *Draft amended: Envelope-encrypt stored payloads and purge bodies immediately upon `2xx` or DLQ expiry.*
-> - **Reliability Engineer** — `RATIFY`
-> - **Security Auditor** — `RATIFY`
-> - **Product Pragmatist** — `RATIFY`
->
-> **Result:** Unanimously ratified specification—hardened against real failure modes without over-engineering.
-
----
-
-## Installation
-
-### Quick Install (recommended)
-
-Install into Claude Code, Codex, Cursor, Antigravity, OpenCode, or any compatible agent using the [`skills`](https://github.com/vercel-labs/skills) CLI:
+An [Agent Skill](https://agentskills.io) that instructs your agent to spawn parallel subagents with competing specialist mandates and veto power, debating a plan, RFC, or trade-off in rounds until every seat ratifies—or an irreducible deadlock is escalated to you.
 
 ```bash
 npx skills add mostafaemara/roundtable
 ```
 
-### Manual Install
+## How It Works
 
-Clone the repository and copy [`skills/roundtable`](skills/roundtable) into your agent's skills directory:
+The skill prompt lives in [`skills/roundtable/SKILL.md`](skills/roundtable/SKILL.md) (no hardcoded personas, no runtime wrapper):
 
-```bash
-git clone https://github.com/mostafaemara/roundtable.git
-
-# Global (shared across compatible agents)
-cp -r roundtable/skills/roundtable ~/.agents/skills/roundtable
-
-# Or Claude Code specifically
-cp -r roundtable/skills/roundtable ~/.claude/skills/roundtable
-```
-
-For project-scoped installation, copy `skills/roundtable` into `.agents/skills/roundtable` (or `.claude/skills/roundtable`) inside your repository.
-
----
+> Seat an **adversarial** **roundtable** of subagents to debate the session's topic, plan, or argument until they reach **unanimous** agreement.
+>
+> 1. **Seat competing mandates.** Inspect the topic and derive distinct specialist roles with genuine tension between them. Give each subagent a sharp **mandate**—the domain rules it owns—and a **veto** over any proposal that compromises it.
+> 2. **Debate in rounds.** Run **rounds** in parallel. Pass each subagent the current proposal, its **mandate**, and every peer's arguments and **standing objections** from the prior round. Instruct each subagent to defend its mandate relentlessly, push back on peers' proposals, propose concrete amendments, and return either a **veto** (listing exact standing objections) or explicit **ratification**.
+> 3. **Amend and repeat.** Fold agreed amendments into the proposal and carry every unresolved **standing objection** into the next **round**. Continue until **standing objections** are zero and every subagent explicitly **ratifies** the final proposal—or, if an irreducible trade-off deadlocks across consecutive rounds, stop and escalate the unresolved **vetoes** to the user.
+> 4. **Return the ratified result.**
 
 ## Usage
 
-Invoke the skill explicitly with `/roundtable` whenever a decision is worth pressure-testing:
+Invoke explicitly when a decision is expensive to get wrong:
 
 ```text
 /roundtable Review our migration plan from session cookies to stateless JWTs before we write code.
+/roundtable Stress-test this pricing page copy and tier structure across buyer, finance, and support mandates.
+/roundtable Debate whether to split our monolith now or introduce modular boundaries first.
 ```
 
-```text
-/roundtable Stress-test this pricing page copy and tier structure from buyer, finance, and support perspectives.
+## Example Debate
+
+*Illustrative sketch of a 3-seat debate on a **webhook retry queue** (actual runs execute across parallel subagents and return the final ratified proposal):*
+
+**Round 1 — Opening Fire**
+- 🔴 **Reliability · VETO** — At-least-once retries without idempotency keys will double-charge consumers during network flaps.
+- 🔴 **Security · VETO** — Retrying user URLs for 24h without re-checking DNS invites SSRF via DNS rebinding.
+- 🔴 **Pragmatist · VETO** — A 3-service Kafka stack blows our 1-week budget. Use Postgres + exponential backoff.
+
+**Round 2 — Peer Rebuttal** *(amended: Postgres queue, mandatory `Idempotency-Key`, DNS re-check + private-IP block per attempt)*
+- 🟢 **Reliability · RATIFY** — Idempotency + dead-letter table satisfy my mandate.
+- 🟢 **Pragmatist · RATIFY** — Fits inside existing Postgres within budget.
+- 🔴 **Security · VETO** — Pragmatist's Postgres amendment leaves raw webhook payloads sitting in our primary DB for 24h. Envelope-encrypt at rest and purge bodies on `2xx`.
+
+**Round 3 — Unanimous Ratification** *(amended: envelope encryption + immediate purge on `2xx` or DLQ expiry)*
+- 🟢 **Reliability · RATIFY** · 🟢 **Security · RATIFY** · 🟢 **Pragmatist · RATIFY**
+
+## Trade-offs & When Not to Use It
+
+- **Cost & latency:** Parallel seats over multiple rounds multiply token spend (~5–15×) and latency; skip for routine edits or bug fixes.
+- **Prompt protocol, not runtime enforcement:** Coordinator instructions drive vetoes, and harnesses without isolated parallel subagents degrade into single-context roleplay.
+- **Deadlock & compromise:** `SKILL.md` escalates irreducible trade-offs to you instead of looping forever, though models can still compromise prematurely.
+- **Shared-model blind spots:** Subagent isolation fights sycophancy, not missing tests, benchmarks, or primary documentation.
+
+## Compatibility & Manual Install
+
+| Harness | Invoke | Manual-only gating | Parallel subagents |
+| :--- | :--- | :--- | :--- |
+| **Claude Code, Cursor, Antigravity** | `/roundtable` | `disable-model-invocation: true` | Native |
+| **Codex** | `$roundtable` | `agents/openai.yaml` (`allow_implicit_invocation: false`) | Native (multi-agent) |
+| **OpenCode** | Explicit `skill` load | `metadata.opencode/autoinvoke: "false"` | Via subagent / `task` |
+
+*(Harnesses that ignore these extensions may still match by description unless restricted in harness settings.)*
+
+<details>
+<summary><strong>Manual install (macOS / Linux / Windows)</strong> &amp; <code>npx skills</code> flags</summary>
+
+`npx skills add mostafaemara/roundtable` prompts for scope and target agents (pass `-g` for global).
+
+**macOS / Linux:**
+```bash
+git clone https://github.com/mostafaemara/roundtable.git
+# Cross-agent global (Codex, Cursor, Antigravity, OpenCode):
+mkdir -p ~/.agents/skills && rm -rf ~/.agents/skills/roundtable && cp -R roundtable/skills/roundtable ~/.agents/skills/
+# Claude Code global:
+mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/roundtable && cp -R roundtable/skills/roundtable ~/.claude/skills/
 ```
 
-```text
-/roundtable Debate whether to split our monolith into services now or introduce modular boundaries first.
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/mostafaemara/roundtable.git
+# Use "$HOME\.claude\skills" for Claude Code, or "$HOME\.agents\skills" for Codex/Cursor/Antigravity/OpenCode:
+$dest = "$HOME\.agents\skills"
+New-Item -ItemType Directory -Force $dest | Out-Null
+Remove-Item -Recurse -Force "$dest\roundtable" -ErrorAction SilentlyContinue
+Copy-Item -Recurse roundtable\skills\roundtable "$dest\roundtable"
 ```
 
-> **Note on token safety:** `SKILL.md` sets `disable-model-invocation: true` so the agent **never** spins up a multi-subagent debate automatically in the background—it only convenes the roundtable when you explicitly call `/roundtable`.
+Project-scoped: copy `skills/roundtable` into `.agents/skills/roundtable`, `.claude/skills/roundtable`, or `.cursor/skills/roundtable`.
 
-### Requirements
-
-Works with any coding agent that supports **Agent Skills** (`SKILL.md`) and **parallel subagent spawning** (such as Claude Code, Codex, Antigravity, Cursor, and OpenCode).
-
----
-
-## Philosophy
-
-The entire skill lives in [`skills/roundtable/SKILL.md`](skills/roundtable/SKILL.md)—just **12 lines**.
-
-It intentionally avoids hardcoding fixed personas ("PM / Designer / Engineer") or rigid rubrics. Instead, the coordinator derives the exact competing mandates from *your* problem, so a database migration convenes different adversaries than a game mechanic or a go-to-market strategy.
-
----
+</details>
 
 ## License
 
