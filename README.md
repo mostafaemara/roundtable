@@ -4,11 +4,15 @@
 
 **Don't ask one agent to agree with itself. Seat a room that argues until the plan survives.**
 
-An [Agent Skill](https://agentskills.io) that instructs your agent to spawn parallel subagents with competing specialist mandates and veto power, debating a plan, RFC, or trade-off in rounds until every seat ratifies—or an irreducible deadlock is escalated to you.
+An [Agent Skill](https://agentskills.io) suite that instructs your agent to spawn parallel subagents with competing specialist mandates and veto power, debating a plan, RFC, or trade-off in rounds until every seat ratifies—or an irreducible deadlock is escalated to you—plus an optional zero-text-wall visual board (`roundtable-visual`) so you can **see** the verdict in 10 seconds.
 
 ```bash
 npx skills add mostafaemara/roundtable
 ```
+
+Ships two decoupled, manual-only skills (`0` passive context load):
+- **`roundtable`** — runs the adversarial multi-seat debate ([`skills/roundtable/SKILL.md`](skills/roundtable/SKILL.md)).
+- **`roundtable-visual`** — compiles the debate record into a scannable Tufte HTML + SVG board ([`skills/roundtable-visual/SKILL.md`](skills/roundtable-visual/SKILL.md)).
 
 ## How It Works
 
@@ -48,6 +52,20 @@ Invoke explicitly when a decision is expensive to get wrong:
 **Round 3 — Unanimous Ratification** *(amended: envelope encryption + immediate purge on `2xx` or DLQ expiry)*
 - 🟢 **Reliability · RATIFY** · 🟢 **Security · RATIFY** · 🟢 **Pragmatist · RATIFY**
 
+## Visualizing the Verdict (`roundtable-visual`)
+
+Long adversarial debates are expensive to read in raw chat prose. Run `/roundtable-visual` after `/roundtable` (or invoke both in one prompt) to compile the debate into a **10-second Tufte visual board**:
+
+```text
+/roundtable-visual
+# Or chain both in one prompt:
+/roundtable + /roundtable-visual Review our migration plan from session cookies to stateless JWTs.
+```
+
+- **Zero LLM-authored HTML:** the agent emits a compact grounded JSON ledger; a bundled zero-dependency Node ≥18 script (`scripts/render.mjs`) validates cross-field integrity and compiles a static, offline, RTL-safe HTML + inline SVG board in your OS temp directory.
+- **5 scannable zones:** Verdict Banner + Horizontal Spec Rail (or **Blocking Deadlock Fork** with side-by-side Forced Choice Cards), Inline SVG Tension & Convergence Matrix (`Seats × Rounds`), `v0 → Final` Delta Strip, 3-column Killed / Risks / Actions strip, and collapsed `<details>` deep-dive drawers.
+- **Single-surface & SSH-safe:** returns only a ≤12-line Chat Glance + `file://` URI locally, prints a deterministic ≤72-col Terminal Decision Card over SSH/headless, and falls back to [`references/terminal-fallback.md`](skills/roundtable-visual/references/terminal-fallback.md) if Node is unavailable.
+
 ## Trade-offs & When Not to Use It
 
 - **Cost & latency:** Parallel seats over multiple rounds multiply token spend (~5–15×) and latency; skip for routine edits or bug fixes.
@@ -59,24 +77,24 @@ Invoke explicitly when a decision is expensive to get wrong:
 
 | Harness | Invoke | Manual-only gating | Parallel subagents |
 | :--- | :--- | :--- | :--- |
-| **Claude Code, Cursor, Antigravity** | `/roundtable` | `disable-model-invocation: true` | Native |
-| **Codex** | `$roundtable` | `agents/openai.yaml` (`allow_implicit_invocation: false`) | Native (multi-agent) |
+| **Claude Code, Cursor, Antigravity** | `/roundtable`, `/roundtable-visual` | `disable-model-invocation: true` | Native (`roundtable`) |
+| **Codex** | `$roundtable`, `$roundtable-visual` | `agents/openai.yaml` (`allow_implicit_invocation: false`) | Native (multi-agent) |
 | **OpenCode** | Explicit `skill` load | `metadata.opencode/autoinvoke: "false"` | Via subagent / `task` |
 
-*(Harnesses that ignore these extensions may still match by description unless restricted in harness settings.)*
+*(Harnesses that ignore these extensions may still match by description unless restricted in harness settings. `roundtable-visual` requires Node.js 18+ for HTML rendering and falls back to terminal markdown without Node.)*
 
 <details>
 <summary><strong>Manual install (macOS / Linux / Windows)</strong> &amp; <code>npx skills</code> flags</summary>
 
-`npx skills add mostafaemara/roundtable` prompts for scope and target agents (pass `-g` for global).
+`npx skills add mostafaemara/roundtable` prompts for scope and target agents (pass `-g` for global, or `--skill roundtable` / `--skill roundtable-visual` to install individually).
 
 **macOS / Linux:**
 ```bash
 git clone https://github.com/mostafaemara/roundtable.git
 # Cross-agent global (Codex, Cursor, Antigravity, OpenCode):
-mkdir -p ~/.agents/skills && rm -rf ~/.agents/skills/roundtable && cp -R roundtable/skills/roundtable ~/.agents/skills/
+mkdir -p ~/.agents/skills && rm -rf ~/.agents/skills/roundtable ~/.agents/skills/roundtable-visual && cp -R roundtable/skills/roundtable roundtable/skills/roundtable-visual ~/.agents/skills/
 # Claude Code global:
-mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/roundtable && cp -R roundtable/skills/roundtable ~/.claude/skills/
+mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/roundtable ~/.claude/skills/roundtable-visual && cp -R roundtable/skills/roundtable roundtable/skills/roundtable-visual ~/.claude/skills/
 ```
 
 **Windows (PowerShell):**
@@ -85,11 +103,13 @@ git clone https://github.com/mostafaemara/roundtable.git
 # Use "$HOME\.claude\skills" for Claude Code, or "$HOME\.agents\skills" for Codex/Cursor/Antigravity/OpenCode:
 $dest = "$HOME\.agents\skills"
 New-Item -ItemType Directory -Force $dest | Out-Null
-Remove-Item -Recurse -Force "$dest\roundtable" -ErrorAction SilentlyContinue
-Copy-Item -Recurse roundtable\skills\roundtable "$dest\roundtable"
+foreach ($s in @("roundtable", "roundtable-visual")) {
+  Remove-Item -Recurse -Force "$dest\$s" -ErrorAction SilentlyContinue
+  Copy-Item -Recurse "roundtable\skills\$s" "$dest\$s"
+}
 ```
 
-Project-scoped: copy `skills/roundtable` into `.agents/skills/roundtable`, `.claude/skills/roundtable`, or `.cursor/skills/roundtable`.
+Project-scoped: copy `skills/roundtable` and `skills/roundtable-visual` into `.agents/skills/`, `.claude/skills/`, or `.cursor/skills/`.
 
 </details>
 
