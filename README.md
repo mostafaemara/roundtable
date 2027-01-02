@@ -35,6 +35,8 @@ Invoke explicitly when a decision is expensive to get wrong:
 /roundtable Debate whether to split our monolith now or introduce modular boundaries first.
 ```
 
+On Pi, force-load with `/skill:roundtable` and follow [`skills/roundtable/references/pi-tools.md`](skills/roundtable/references/pi-tools.md) for spawning seats — Pi Roam uses `pi__subagents__tools__spawn`, plain Pi uses named agents via `pi-subagents`.
+
 ## Example Debate
 
 *Illustrative sketch of a 3-seat debate on a **webhook retry queue** (actual runs execute across parallel subagents and return the final ratified proposal):*
@@ -80,6 +82,7 @@ Long adversarial debates are expensive to read in raw chat prose. Run `/roundtab
 | **Claude Code, Cursor, Antigravity** | `/roundtable`, `/roundtable-visual` | `disable-model-invocation: true` | Native (`roundtable`) |
 | **Codex** | `$roundtable`, `$roundtable-visual` | `agents/openai.yaml` (`allow_implicit_invocation: false`) | Native (multi-agent) |
 | **OpenCode** | Explicit `skill` load | `metadata.opencode/autoinvoke: "false"` | Via subagent / `task` |
+| **Pi** (with `pi-subagents`) | `/skill:roundtable` | `disable-model-invocation: true` | Pi Roam: `pi__subagents__tools__spawn`; plain Pi: named agents via `subagent`; see [`skills/roundtable/references/pi-tools.md`](skills/roundtable/references/pi-tools.md) |
 
 *(Harnesses that ignore these extensions may still match by description unless restricted in harness settings. `roundtable-visual` requires Node.js 18+ for HTML rendering and falls back to terminal markdown without Node.)*
 
@@ -91,7 +94,7 @@ Long adversarial debates are expensive to read in raw chat prose. Run `/roundtab
 **macOS / Linux:**
 ```bash
 git clone https://github.com/mostafaemara/roundtable.git
-# Cross-agent global (Codex, Cursor, Antigravity, OpenCode):
+# Cross-agent global (Codex, Cursor, Antigravity, OpenCode, Pi):
 mkdir -p ~/.agents/skills && rm -rf ~/.agents/skills/roundtable ~/.agents/skills/roundtable-visual && cp -R roundtable/skills/roundtable roundtable/skills/roundtable-visual ~/.agents/skills/
 # Claude Code global:
 mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/roundtable ~/.claude/skills/roundtable-visual && cp -R roundtable/skills/roundtable roundtable/skills/roundtable-visual ~/.claude/skills/
@@ -100,7 +103,7 @@ mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/roundtable ~/.claude/skills
 **Windows (PowerShell):**
 ```powershell
 git clone https://github.com/mostafaemara/roundtable.git
-# Use "$HOME\.claude\skills" for Claude Code, or "$HOME\.agents\skills" for Codex/Cursor/Antigravity/OpenCode:
+# Use "$HOME\.claude\skills" for Claude Code, or "$HOME\.agents\skills" for Codex/Cursor/Antigravity/OpenCode/Pi:
 $dest = "$HOME\.agents\skills"
 New-Item -ItemType Directory -Force $dest | Out-Null
 foreach ($s in @("roundtable", "roundtable-visual")) {
